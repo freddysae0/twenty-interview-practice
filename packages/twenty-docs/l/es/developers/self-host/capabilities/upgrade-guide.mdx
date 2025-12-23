@@ -1,40 +1,40 @@
 ---
-title: Guía de actualización
+title: Upgrade guide
 ---
 
-## Guías generales
+## General guidelines
 
 **Always make sure to back up your database before starting the upgrade process** by running `docker exec -it {db_container_name_or_id} pg_dumpall -U {postgres_user} > databases_backup.sql`.
 
 To restore backup, run `cat databases_backup.sql | docker exec -i {db_container_name_or_id} psql -U {postgres_user}`.
 
-Si usó Docker Compose, siga estos pasos:
+If you used Docker Compose, follow these steps:
 
-1. En una terminal, en el host donde Twenty está funcionando, apague Twenty: `docker compose down`
+1. In a terminal, on the host where Twenty is running, turn off Twenty: `docker compose down`
 
-2. Actualice la versión cambiando el valor de `TAG` en el archivo .env cerca de su docker-compose. ( Recomendamos consumir la versión `major.minor` como `v0.53` )
+2. Upgrade the version by changing the `TAG` value in the .env file near your docker-compose. ( We recommend consuming `major.minor` version such as `v0.53` )
 
-3. Vuelva a conectar Twenty con `docker compose up -d`
+3. Bring Twenty back online with `docker compose up -d`
 
-Si desea actualizar su instancia por algunas versiones, por ejemplo de v0.33.0 a v0.35.0, debe actualizar su instancia secuencialmente, en este ejemplo de v0.33.0 a v0.34.0, luego de v0.34.0 a v0.35.0.
+If you want to upgrade your instance by few versions, e.g. from v0.33.0 to v0.35.0, you have to upgrade your instance sequentially, in this example from v0.33.0 to v0.34.0, then from v0.34.0 to v0.35.0.
 
-**Asegúrese de que después de cada versión actualizada tenga una copia de respaldo no corrupta.**
+**Make sure that after each upgraded version you have non-corrupted backup.**
 
-## Pasos de actualización específicos por versión
+## Version-specific upgrade steps
 
 ## v1.0
 
-¡Hola Twenty v1.0! 🎉
+Hello Twenty v1.0! 🎉
 
 ## v0.60
 
-### Mejoras de rendimiento
+### Performance Enhancements
 
-Todas las interacciones con la API de metadatos han sido optimizadas para un mejor rendimiento, particularmente para la manipulación de metadatos de objetos y operaciones de creación de espacios de trabajo.
+All interactions with the metadata API have been optimized for better performance, particularly for object metadata manipulation and workspace creation operations.
 
-Hemos reestructurado nuestra estrategia de almacenamiento en caché para priorizar los aciertos de caché sobre las consultas de base de datos cuando sea posible, mejorando significativamente el rendimiento de las operaciones de la API de metadatos.
+We've refactored our caching strategy to prioritize cache hits over database queries when possible, significantly improving the performance of metadata API operations.
 
-Si encuentra problemas de ejecución después de actualizar, es posible que deba vaciar su caché para asegurar que esté sincronizado con los cambios más recientes. Ejecute este comando en su contenedor del servidor de twenty:
+If you encounter any runtime issues after upgrading, you may need to flush your cache to ensure it's synchronized with the latest changes. Run this command in your twenty-server container:
 
 ```bash
 yarn command:prod cache:flush
@@ -42,113 +42,113 @@ yarn command:prod cache:flush
 
 ### v0.55
 
-Actualice su instancia de Twenty para usar la imagen v0.55
+Upgrade your Twenty instance to use v0.55 image
 
-Ya no necesita ejecutar ningún comando, la nueva imagen se encargará automáticamente de ejecutar todas las migraciones necesarias.
+You don't need to run any command anymore, the new image will automatically care about running all required migrations.
 
-### Error: `El usuario no tiene permiso`
+### `User does not have permission` error
 
-Si encuentra errores de autorización en la mayoría de solicitudes después de actualizar, es posible que deba vaciar su caché para recalcular los permisos más recientes.
+If you encounter authorization errors on most requests after upgrading, you may need to flush your cache to recompute the latest permissions.
 
-En su contenedor `twenty-server`, ejecute:
+In your `twenty-server` container, run:
 
 ```bash
 yarn command:prod cache:flush
 ```
 
-Este problema es específico de esta versión de Twenty y no debería ser necesario para futuras actualizaciones.
+This issue is specific to this Twenty version and should not be required for future upgrades.
 
 ### v0.54
 
-Desde la versión `0.53`, no se necesitan acciones manuales.
+Since version `0.53`, no manual actions needed.
 
-#### Desaparición del esquema de metadatos
+#### Metadata schema deprecation
 
-Hemos fusionado el esquema `metadata` en el esquema `core` para simplificar la recuperación de datos desde `TypeORM`.
-Hemos fusionado el paso del comando `migrate` dentro del comando `upgrade`. No recomendamos ejecutar `migrate` manualmente dentro de ninguno de sus contenedores de servidor/trabajador.
+We've merged the `metadata` schema into the `core` one to simplify data retrieval from `TypeORM`.
+We have merged the `migrate` command step within the `upgrade` command. We do not recommend running `migrate` manually within any of your server/worker containers.
 
-### Desde v0.53
+### Since v0.53
 
-A partir de `0.53`, la actualización se realiza de forma programática dentro del `DockerFile`, esto significa que de ahora en adelante, no debería necesitar ejecutar ningún comando manualmente.
+Starting from `0.53`, upgrade is programmatically done within the `DockerFile`, this means from now on, you shouldn't have to run any command manually anymore.
 
-Asegúrese de seguir actualizando su instancia secuencialmente, sin omitir ninguna versión principal (por ejemplo, de `0.43.3` a `0.44.0` está permitido, pero de `0.43.1` a `0.45.0` no lo está), de lo contrario, podría provocar un desincronización de la versión del espacio de trabajo que podría resultar en errores de ejecución y funciones faltantes.
+Make sure to keep upgrading your instance sequentially, without skipping any major version (e.g. `0.43.3` to `0.44.0` is allowed, but `0.43.1` to `0.45.0` isn't), else could lead to workspace version desynchronization that could result in runtime error and missing functionality.
 
-Para verificar si un espacio de trabajo se ha migrado correctamente, puede revisar su versión en la base de datos en la tabla `core.workspace`.
+To check if a workspace has been correctly migrated you can review its version in database in `core.workspace` table.
 
-Siempre debería estar dentro del rango de la versión `major.minor` actual de su instancia de Twenty; puede ver la versión de su instancia en el panel de administración (en `/settings/admin-panel`, accesible si su usuario tiene la propiedad `canAccessFullAdminPanel` establecida en verdadero en la base de datos) o ejecutando `echo $APP_VERSION` en su contenedor `twenty-server`.
+It should always be in the range of your current Twenty's instance `major.minor` version, you can view your instance version in the admin panel (at `/settings/admin-panel`, accessible if your user has `canAccessFullAdminPanel` property set to true in the database) or by running `echo $APP_VERSION` in your `twenty-server` container.
 
-Para corregir una versión de espacio de trabajo desincronizada, tendrá que actualizar desde la correspondiente versión de twenty siguiendo la guía de actualización relacionada secuencialmente, y así sucesivamente hasta alcanzar la versión deseada.
+To fix a desynchronized workspace version, you will have to upgrade from the corresponding twenty's version following related upgrade guide sequentially and so on until it reaches desired version.
 
-#### Eliminación de `auditLog`
+#### `auditLog` removal
 
-Hemos eliminado el objeto estándar auditLog, lo que significa que el tamaño de su copia de seguridad podría reducirse significativamente después de esta migración.
+We've removed the auditLog standard object, which means your backup size might be significantly reduced after this migration.
 
-### v0.51 a v0.52
+### v0.51 to v0.52
 
-Actualice su instancia de Twenty para usar la imagen v0.52
-
-```
-yarn database:migrate:prod
-yarn command:prod upgrade
-```
-
-#### Tengo un espacio de trabajo bloqueado en la versión entre `0.52.0` y `0.52.6`
-
-Desafortunadamente, `0.52.0` y `0.52.6` se han eliminado completamente de dockerHub.
-Tendrá que actualizar manualmente la versión de su espacio de trabajo a `0.51.0` en la base de datos y actualizar usando la versión twenty `0.52.11` siguiendo su guía de actualización justo arriba.
-
-### v0.50 a v0.51
-
-Actualice su instancia de Twenty para usar la imagen v0.51
+Upgrade your Twenty instance to use v0.52 image
 
 ```
 yarn database:migrate:prod
 yarn command:prod upgrade
 ```
 
-### v0.44.0 a v0.50.0
+#### I have a workspace blocked in version between `0.52.0` and `0.52.6`
 
-Actualice su instancia de Twenty para usar la imagen v0.50.0
+Unfortunately `0.52.0` and `0.52.6` have been completely removed from dockerHub.
+You will have to manually update your workspace version to `0.51.0` in database and upgrade using twenty version `0.52.11` following its just above upgrade guide.
 
-```
-yarn database:migrate:prod
-yarn command:prod upgrade
-```
+### v0.50 to v0.51
 
-#### Mutación del docker-compose.yml
-
-Esta versión incluye una mutación del `docker-compose.yml` para dar acceso al servicio `worker` al volumen `server-local-data`.
-Actualice su `docker-compose.yml` local con el [docker-compose.yml de v0.50.0](https://github.com/twentyhq/twenty/blob/v0.50.0/packages/twenty-docker/docker-compose.yml)
-
-### v0.43.0 a v0.44.0
-
-Actualice su instancia de Twenty para usar la imagen v0.44.0
+Upgrade your Twenty instance to use v0.51 image
 
 ```
 yarn database:migrate:prod
 yarn command:prod upgrade
 ```
 
-### v0.42.0 a v0.43.0
+### v0.44.0 to v0.50.0
 
-Actualice su instancia de Twenty para usar la imagen v0.43.0
+Upgrade your Twenty instance to use v0.50.0 image
 
 ```
 yarn database:migrate:prod
 yarn command:prod upgrade
 ```
 
-En esta versión, también hemos cambiado a la imagen de postgres:16 en docker-compose.yml.
+#### Docker-compose.yml mutation
 
-#### (Opción 1) Migración de base de datos
+This version includes a `docker-compose.yml` mutation to give `worker` service access to the `server-local-data` volume.
+Please update your local `docker-compose.yml` with [v0.50.0 docker-compose.yml](https://github.com/twentyhq/twenty/blob/v0.50.0/packages/twenty-docker/docker-compose.yml)
 
-Mantener la imagen postgres-spilo existente está bien, pero tendrá que congelar la versión en su docker-compose.yml a 0.43.0.
+### v0.43.0 to v0.44.0
 
-#### (Opción 2) Migración de base de datos
+Upgrade your Twenty instance to use v0.44.0 image
 
-Si desea migrar su base de datos a la nueva imagen de postgres:16, siga estos pasos:
+```
+yarn database:migrate:prod
+yarn command:prod upgrade
+```
 
-1. Descargue su base de datos del contenedor antiguo de postgres-spilo
+### v0.42.0 to v0.43.0
+
+Upgrade your Twenty instance to use v0.43.0 image
+
+```
+yarn database:migrate:prod
+yarn command:prod upgrade
+```
+
+In this version, we have also switched to postgres:16 image in docker-compose.yml.
+
+#### (Option 1) Database migration
+
+Keeping the existing postgres-spilo image is fine, but you will have to freeze the version in your docker-compose.yml to be 0.43.0.
+
+#### (Option 2) Database migration
+
+If you want to migrate your database to the new postgres:16 image, please follow these steps:
+
+1. Dump your database from the old postgres-spilo container
 
 ```
 docker exec -it twenty-db-1 sh
@@ -157,11 +157,11 @@ exit
 docker cp twenty-db-1:/home/postgres/databases_backup.sql .
 ```
 
-Asegúrese de que su archivo de respaldo no esté vacío.
+Make sure your dump file is not empty.
 
-2. Actualice su docker-compose.yml para usar la imagen de postgres:16 como en el archivo [docker-compose.yml](https://raw.githubusercontent.com/twentyhq/twenty/main/packages/twenty-docker/docker-compose.yml).
+2. Upgrade your docker-compose.yml to use postgres:16 image as in the [docker-compose.yml](https://raw.githubusercontent.com/twentyhq/twenty/main/packages/twenty-docker/docker-compose.yml) file.
 
-3. Restaure la base de datos al nuevo contenedor postgres:16
+3. Restore the database to the new postgres:16 container
 
 ```
 docker cp databases_backup.sql twenty-db-1:/databases_backup.sql
@@ -170,86 +170,86 @@ psql -U {YOUR_POSTGRES_USER} -d {YOUR_POSTGRES_DB} -f databases_backup.sql
 exit
 ```
 
-### v0.41.0 a v0.42.0
+### v0.41.0 to v0.42.0
 
-Actualice su instancia de Twenty para usar la imagen v0.42.0
+Upgrade your Twenty instance to use v0.42.0 image
 
 ```
 yarn database:migrate:prod
 yarn command:prod upgrade-0.42
 ```
 
-**Variables del entorno**
+**Environment Variables**
 
-* Removidos: `FRONT_PORT`, `FRONT_PROTOCOL`, `FRONT_DOMAIN`, `PORT`
-* Agregados: `FRONTEND_URL`, `NODE_PORT`, `MAX_NUMBER_OF_WORKSPACES_DELETED_PER_EXECUTION`, `MESSAGING_PROVIDER_MICROSOFT_ENABLED`, `CALENDAR_PROVIDER_MICROSOFT_ENABLED`, `IS_MICROSOFT_SYNC_ENABLED`
+* Removed: `FRONT_PORT`, `FRONT_PROTOCOL`, `FRONT_DOMAIN`, `PORT`
+* Added: `FRONTEND_URL`, `NODE_PORT`, `MAX_NUMBER_OF_WORKSPACES_DELETED_PER_EXECUTION`, `MESSAGING_PROVIDER_MICROSOFT_ENABLED`, `CALENDAR_PROVIDER_MICROSOFT_ENABLED`, `IS_MICROSOFT_SYNC_ENABLED`
 
-### v0.40.0 a v0.41.0
+### v0.40.0 to v0.41.0
 
-Actualice su instancia de Twenty para usar la imagen v0.41.0
+Upgrade your Twenty instance to use v0.41.0 image
 
 ```
 yarn database:migrate:prod
 yarn command:prod upgrade-0.41
 ```
 
-**Variables del entorno**
+**Environment Variables**
 
-* Removido: `AUTH_MICROSOFT_TENANT_ID`
+* Removed: `AUTH_MICROSOFT_TENANT_ID`
 
-### v0.35.0 a v0.40.0
+### v0.35.0 to v0.40.0
 
-Actualice su instancia de Twenty para usar la imagen v0.40.0
+Upgrade your Twenty instance to use v0.40.0 image
 
 ```
 yarn database:migrate:prod
 yarn command:prod upgrade-0.40
 ```
 
-**Variables del entorno**
+**Environment Variables**
 
-* Agregados: `IS_EMAIL_VERIFICATION_REQUIRED`, `EMAIL_VERIFICATION_TOKEN_EXPIRES_IN`, `WORKFLOW_EXEC_THROTTLE_LIMIT`, `WORKFLOW_EXEC_THROTTLE_TTL`
+* Added: `IS_EMAIL_VERIFICATION_REQUIRED`, `EMAIL_VERIFICATION_TOKEN_EXPIRES_IN`, `WORKFLOW_EXEC_THROTTLE_LIMIT`, `WORKFLOW_EXEC_THROTTLE_TTL`
 
-### v0.34.0 a v0.35.0
+### v0.34.0 to v0.35.0
 
-Actualice su instancia de Twenty para usar la imagen v0.35.0
+Upgrade your Twenty instance to use v0.35.0 image
 
 ```
 yarn database:migrate:prod
 yarn command:prod upgrade-0.35
 ```
 
-El comando `yarn database:migrate:prod` aplicará las migraciones a la estructura de la base de datos (esquemas core y metadata)
-El `yarn command:prod upgrade-0.35` se encarga de la migración de datos de todos los espacios de trabajo.
+The `yarn database:migrate:prod` command will apply the migrations to the database structure (core and metadata schemas)
+The `yarn command:prod upgrade-0.35` takes care of the data migration of all workspaces.
 
-**Variables del entorno**
+**Environment Variables**
 
-* Reemplazamos `ENABLE_DB_MIGRATIONS` por `DISABLE_DB_MIGRATIONS` (valor predeterminado ahora es `false`, probablemente no tenga que establecer nada)
+* We replaced `ENABLE_DB_MIGRATIONS` with `DISABLE_DB_MIGRATIONS` (default value is now `false`, you probably don't have to set anything)
 
-### v0.33.0 a v0.34.0
+### v0.33.0 to v0.34.0
 
-Actualice su instancia de Twenty para usar la imagen v0.34.0
+Upgrade your Twenty instance to use v0.34.0 image
 
 ```
 yarn database:migrate:prod
 yarn command:prod upgrade-0.34
 ```
 
-El comando `yarn database:migrate:prod` aplicará las migraciones a la estructura de la base de datos (esquemas core y metadata)
-El `yarn command:prod upgrade-0.34` se encarga de la migración de datos de todos los espacios de trabajo.
+The `yarn database:migrate:prod` command will apply the migrations to the database structure (core and metadata schemas)
+The `yarn command:prod upgrade-0.34` takes care of the data migration of all workspaces.
 
-**Variables del entorno**
+**Environment Variables**
 
-* Removido: `FRONT_BASE_URL`
-* Agregados: `FRONT_DOMAIN`, `FRONT_PROTOCOL`, `FRONT_PORT`
+* Removed: `FRONT_BASE_URL`
+* Added: `FRONT_DOMAIN`, `FRONT_PROTOCOL`, `FRONT_PORT`
 
-Hemos actualizado la forma en que manejamos la URL del frontend.
-Ahora puede configurar la URL del frontend usando las variables `FRONT_DOMAIN`, `FRONT_PROTOCOL` y `FRONT_PORT`.
-Si FRONT_DOMAIN no está configurado, la URL del frontend volverá a `SERVER_URL`.
+We have updated the way we handle the frontend URL.
+You can now set the frontend URL using the `FRONT_DOMAIN`, `FRONT_PROTOCOL` and `FRONT_PORT` variables.
+If FRONT_DOMAIN is not set, the frontend URL will fall back to `SERVER_URL`.
 
-### v0.32.0 a v0.33.0
+### v0.32.0 to v0.33.0
 
-Actualice su instancia de Twenty para usar la imagen v0.33.0
+Upgrade your Twenty instance to use v0.33.0 image
 
 ```
 yarn command:prod cache:flush
@@ -257,68 +257,68 @@ yarn database:migrate:prod
 yarn command:prod upgrade-0.33
 ```
 
-El comando `yarn command:prod cache:flush` eliminará la caché de Redis.
-El comando `yarn database:migrate:prod` aplicará las migraciones a la estructura de la base de datos (esquemas core y metadata)
-El `yarn command:prod upgrade-0.33` se encarga de la migración de datos de todos los espacios de trabajo.
+The `yarn command:prod cache:flush` command will flush the Redis cache.
+The `yarn database:migrate:prod` command will apply the migrations to the database structure (core and metadata schemas)
+The `yarn command:prod upgrade-0.33` takes care of the data migration of all workspaces.
 
-A partir de esta versión, la imagen twenty-postgres para DB quedó obsoleta y ahora se usa twenty-postgres-spilo.
-Si desea seguir usando la imagen twenty-postgres, simplemente reemplace `twentycrm/twenty-postgres:${TAG}` con `twentycrm/twenty-postgres` en docker-compose.yml.
+Starting from this version, twenty-postgres image for DB became deprecated and twenty-postgres-spilo is used instead.
+If you want to keep using twenty-postgres image, simply replace `twentycrm/twenty-postgres:${TAG}` with `twentycrm/twenty-postgres` in docker-compose.yml.
 
-### v0.31.0 a v0.32.0
+### v0.31.0 to v0.32.0
 
-Actualice su instancia de Twenty para usar la imagen v0.32.0
+Upgrade your Twenty instance to use v0.32.0 image
 
-**Migración de esquemas y datos**
+**Schema and data migration**
 
 ```
 yarn database:migrate:prod
 yarn command:prod upgrade-0.32
 ```
 
-El comando `yarn database:migrate:prod` aplicará las migraciones a la estructura de la base de datos (esquemas core y metadata)
-El `yarn command:prod upgrade-0.32` se encarga de la migración de datos de todos los espacios de trabajo.
+The `yarn database:migrate:prod` command will apply the migrations to the database structure (core and metadata schemas)
+The `yarn command:prod upgrade-0.32` takes care of the data migration of all workspaces.
 
-**Variables del entorno**
+**Environment Variables**
 
-Hemos actualizado la forma en que manejamos la conexión Redis.
+We have updated the way we handle the Redis connection.
 
-* Removidos: `REDIS_HOST`, `REDIS_PORT`, `REDIS_USERNAME`, `REDIS_PASSWORD`
-* Agregado: `REDIS_URL`
+* Removed: `REDIS_HOST`, `REDIS_PORT`, `REDIS_USERNAME`, `REDIS_PASSWORD`
+* Added: `REDIS_URL`
 
-Actualice su archivo `.env` para usar la nueva variable `REDIS_URL` en lugar de los parámetros de conexión individuales de Redis.
+Update your `.env` file to use the new `REDIS_URL` variable instead of the individual Redis connection parameters.
 
-También hemos simplificado la forma en que manejamos los tokens JWT.
+We have also simplified the way we handle the JWT tokens.
 
-* Removidos: `ACCESS_TOKEN_SECRET`, `LOGIN_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET`, `FILE_TOKEN_SECRET`
-* Agregado: `APP_SECRET`
+* Removed: `ACCESS_TOKEN_SECRET`, `LOGIN_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET`, `FILE_TOKEN_SECRET`
+* Added: `APP_SECRET`
 
-Actualice su archivo `.env` para usar la nueva variable `APP_SECRET` en lugar de los secretos de tokens individuales (puede usar el mismo secreto que antes o generar una nueva cadena aleatoria)
+Update your `.env` file to use the new `APP_SECRET` variable instead of the individual tokens secrets (you can use the same secret as before or generate a new random string)
 
-**Cuenta conectada**
+**Connected Account**
 
-Si está utilizando cuentas conectadas para sincronizar sus correos electrónicos y calendarios de Google, deberá activar la [API de People](https://developers.google.com/people) en su consola de administración de Google.
+If you are using connected account to synchronize your Google emails and calendars, you will need to activate the [People API](https://developers.google.com/people) on your Google Admin console.
 
-### v0.30.0 a v0.31.0
+### v0.30.0 to v0.31.0
 
-Actualice su instancia de Twenty para usar la imagen v0.31.0
+Upgrade your Twenty instance to use v0.31.0 image
 
-**Migración de esquemas y datos:**
+**Schema and data migration**:
 
 ```
 yarn database:migrate:prod
 yarn command:prod upgrade-0.31
 ```
 
-El comando `yarn database:migrate:prod` aplicará las migraciones a la estructura de la base de datos (esquemas core y metadata)
-El `yarn command:prod upgrade-0.31` se encarga de la migración de datos de todos los espacios de trabajo.
+The `yarn database:migrate:prod` command will apply the migrations to the database structure (core and metadata schemas)
+The `yarn command:prod upgrade-0.31` takes care of the data migration of all workspaces.
 
-### v0.24.0 a v0.30.0
+### v0.24.0 to v0.30.0
 
-Actualice su instancia de Twenty para usar la imagen v0.30.0
+Upgrade your Twenty instance to use v0.30.0 image
 
 **Breaking change**:
-To enhance performances, Twenty now requires redis cache to be configured. Hemos actualizado nuestro [docker-compose.yml](https://raw.githubusercontent.com/twentyhq/twenty/main/packages/twenty-docker/docker-compose.yml) para reflejar esto.
-Asegúrese de actualizar su configuración y sus variables de entorno en consecuencia:
+To enhance performances, Twenty now requires redis cache to be configured. We have updated our [docker-compose.yml](https://raw.githubusercontent.com/twentyhq/twenty/main/packages/twenty-docker/docker-compose.yml) to reflect this.
+Make sure to update your configuration and to update your environment variables accordingly:
 
 ```
 REDIS_HOST={your-redis-host}
@@ -326,49 +326,49 @@ REDIS_PORT={your-redis-port}
 CACHE_STORAGE_TYPE=redis
 ```
 
-**Migración de esquemas y datos:**
+**Schema and data migration**:
 
 ```
 yarn database:migrate:prod
 yarn command:prod upgrade-0.30
 ```
 
-El comando `yarn database:migrate:prod` aplicará las migraciones a la estructura de la base de datos (esquemas core y metadata)
-El `yarn command:prod upgrade-0.30` se encarga de la migración de datos de todos los espacios de trabajo.
+The `yarn database:migrate:prod` command will apply the migrations to the database structure (core and metadata schemas)
+The `yarn command:prod upgrade-0.30` takes care of the data migration of all workspaces.
 
-### v0.23.0 a v0.24.0
+### v0.23.0 to v0.24.0
 
-Actualice su instancia de Twenty para usar la imagen v0.24.0
+Upgrade your Twenty instance to use v0.24.0 image
 
-Ejecución de los siguientes comandos:
+Run the following commands:
 
 ```
 yarn database:migrate:prod
 yarn command:prod upgrade-0.24
 ```
 
-El comando `yarn database:migrate:prod` aplicará las migraciones a la estructura de la base de datos (esquemas core y metadata)
-El `yarn command:prod upgrade-0.24` se encarga de la migración de datos de todos los espacios de trabajo.
+The `yarn database:migrate:prod` command will apply the migrations to the database structure (core and metadata schemas)
+The `yarn command:prod upgrade-0.24` takes care of the data migration of all workspaces.
 
-### v0.22.0 a v0.23.0
+### v0.22.0 to v0.23.0
 
-Actualice su instancia de Twenty para usar la imagen v0.23.0
+Upgrade your Twenty instance to use v0.23.0 image
 
-Ejecución de los siguientes comandos:
+Run the following commands:
 
 ```
 yarn database:migrate:prod
 yarn command:prod upgrade-0.23
 ```
 
-El comando `yarn database:migrate:prod` aplicará las migraciones a la base de datos.
-El `yarn command:prod upgrade-0.23` se encarga de la migración de datos, incluyendo la transferencia de actividades a tareas/notas.
+The `yarn database:migrate:prod` command will apply the migrations to the Database.
+The `yarn command:prod upgrade-0.23` takes care of the data migration, including transferring activities to tasks/notes.
 
-### v0.21.0 a v0.22.0
+### v0.21.0 to v0.22.0
 
-Actualice su instancia de Twenty para usar la imagen v0.22.0
+Upgrade your Twenty instance to use v0.22.0 image
 
-Ejecución de los siguientes comandos:
+Run the following commands:
 
 ```
 yarn database:migrate:prod
@@ -376,6 +376,6 @@ yarn command:prod workspace:sync-metadata -f
 yarn command:prod upgrade-0.22
 ```
 
-El comando `yarn database:migrate:prod` aplicará las migraciones a la base de datos.
-El comando `yarn command:prod workspace:sync-metadata -f` sincronizará la definición de objetos estándar a las tablas de metadatos y aplicará las migraciones requeridas a los espacios de trabajo existentes.
-El comando `yarn command:prod upgrade-0.22` aplicará transformaciones de datos específicas para adaptarse a las nuevas opciones predeterminadas de instrumentación de solicitud de objetos.
+The `yarn database:migrate:prod` command will apply the migrations to the Database.
+The `yarn command:prod workspace:sync-metadata -f` command will sync the definition of standard objects to the metadata tables and apply to required migrations to existing workspaces.
+The `yarn command:prod upgrade-0.22` command will apply specific data transformations to adapt to the new object defaultRequestInstrumentationOptions.

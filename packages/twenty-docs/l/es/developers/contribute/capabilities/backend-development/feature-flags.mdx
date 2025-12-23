@@ -2,7 +2,7 @@
 title: Feature Flags
 ---
 
-Feature flags are used to hide experimental features. Para Twenty, se configuran a nivel de espacio de trabajo y no a nivel de usuario.
+Feature flags are used to hide experimental features. For Twenty, they are set on workspace level and not on a user level.
 
 ## Adding a new feature flag
 
@@ -14,7 +14,7 @@ type FeatureFlagKey =
   | ...;
 ```
 
-También agrégalo al enum en `feature-flag.entity.ts`:
+Also add it to the enum in `feature-flag.entity.ts`:
 
 ```ts
 enum FeatureFlagKeys {
@@ -39,8 +39,8 @@ const isFeatureNameEnabled = useIsFeatureEnabled('IS_FEATURENAME_ENABLED');
 
 ## Configure feature flags for the deployment
 
-Cambie el registro correspondiente en la Tabla `core.featureFlag`:
+Change the corresponding record in the Table `core.featureFlag`:
 
-| iD        | clave                    | workspaceId               | valor       |
-| --------- | ------------------------ | ------------------------- | ----------- |
-| Aleatorio | `IS_FEATURENAME_ENABLED` | ID del espacio de trabajo | `verdadero` |
+| id     | key                      | workspaceId | value  |
+| ------ | ------------------------ | ----------- | ------ |
+| Random | `IS_FEATURENAME_ENABLED` | WorkspaceID | `true` |

@@ -1,9 +1,9 @@
 ---
-title: Arquitectura de Carpetas
-info: Una mirada detallada a la arquitectura de carpetas de nuestro servidor
+title: Folder Architecture
+info: A detailed look into our server folder architecture
 ---
 
-La estructura del directorio backend es la siguiente:
+The backend directory structure is as follows:
 
 ```
 server
@@ -23,35 +23,35 @@ server
 
 ## Ability
 
-Define permisos e incluye gestores para cada entidad.
+Defines permissions and includes handlers for each entity.
 
-## Decoradores
+## Decorators
 
-Define decoradores personalizados en NestJS para funcionalidad adicional.
+Defines custom decorators in NestJS for added functionality.
 
-Ver [decoradores personalizados](https://docs.nestjs.com/custom-decorators) para más detalles.
+See [custom decorators](https://docs.nestjs.com/custom-decorators) for more details.
 
-## Filtros
+## Filters
 
-Incluye filtros de excepciones para manejar excepciones que puedan ocurrir en endpoints de GraphQL.
+Includes exception filters to handle exceptions that might occur in GraphQL endpoints.
 
-## Guardias
+## Guards
 
-Ver [guardias](https://docs.nestjs.com/guards) para más detalles.
+See [guards](https://docs.nestjs.com/guards) for more details.
 
 ## Health
 
-Incluye una API REST públicamente disponible (healthz) que devuelve un JSON para confirmar si la base de datos está funcionando como se esperaba.
+Includes a publicly available REST API (healthz) that returns a JSON to confirm whether the database is working as expected.
 
-## Metadatos
+## Metadata
 
-Define objetos personalizados y hace disponible una API de GraphQL (graphql/metadata).
+Defines custom objects and makes available a GraphQL API (graphql/metadata).
 
-## Espacio de trabajo
+## Workspace
 
-Genera y sirve un esquema GraphQL personalizado basado en los metadatos.
+Generates and serves custom GraphQL schema based on the metadata.
 
-### Estructura del Directorio de Espacio de Trabajo
+### Workspace Directory Structure
 
 ```
 workspace
@@ -83,43 +83,43 @@ workspace
   └───workspace.factory.ts
 ```
 
-La raíz del directorio de espacio de trabajo incluye el `espacio.trabajo.factory.ts`, un archivo que contiene la función `createGraphQLSchema`. Esta función genera un esquema específico para el espacio de trabajo utilizando los metadatos para adaptar un esquema para espacios de trabajo individuales. By separating the schema and resolver construction, we use the `makeExecutableSchema` function, which combines these discrete elements.
+The root of the workspace directory includes the `workspace.factory.ts`, a file containing the `createGraphQLSchema` function. This function generates workspace-specific schema by using the metadata to tailor a schema for individual workspaces. By separating the schema and resolver construction, we use the `makeExecutableSchema` function, which combines these discrete elements.
 
-Esta estrategia no solo se trata de organización, sino que también ayuda con la optimización, como el almacenamiento en caché de definiciones de tipos generados para mejorar el rendimiento y la escalabilidad.
+This strategy is not just about organization, but also helps with optimization, such as caching generated type definitions to enhance performance and scalability.
 
-### Constructor de Esquema de Espacio de Trabajo
+### Workspace Schema builder
 
-Genera el esquema GraphQL, e incluye:
+Generates the GraphQL schema, and includes:
 
-#### Fábricas:
+#### Factories:
 
-Constructores especializados para generar constructos relacionados con GraphQL.
+Specialised constructors to generate GraphQL-related constructs.
 
-* La fábrica de tipos traduce los metadatos de los campos en tipos GraphQL utilizando `TypeMapperService`.
-* La fábrica de definiciones de tipos crea objetos de entrada o salida de GraphQL derivados de `objectMetadata`.
+* The type.factory translates field metadata into GraphQL types using `TypeMapperService`.
+* The type-definition.factory creates GraphQL input or output objects derived from `objectMetadata`.
 
-#### Tipos GraphQL
+#### GraphQL Types
 
-Incluye enumeraciones, entradas, objetos y escalares, y sirve como bloques de construcción para la construcción del esquema.
+Includes enumerations, inputs, objects, and scalars, and serves as the building blocks for the schema construction.
 
-#### Interfaces y Definiciones de Objetos
+#### Interfaces and Object Definitions
 
-Contiene los planos para entidades GraphQL, e incluye tanto tipos predefinidos como personalizados como `MONEY` o `URL`.
+Contains the blueprints for GraphQL entities, and includes both predefined and custom types like `MONEY` or `URL`.
 
-#### Servicios
+#### Services
 
-Contiene el servicio responsable de asociar FieldMetadataType con su escalar de GraphQL apropiado o modificadores de consulta.
+Contains the service responsible for associating FieldMetadataType with its appropriate GraphQL scalar or query modifiers.
 
-#### Almacenamiento
+#### Storage
 
-Incluye la clase `TypeDefinitionsStorage` que contiene definiciones de tipos reutilizables, previniendo duplicación de tipos GraphQL.
+Includes the `TypeDefinitionsStorage` class that contains reusable type definitions, preventing duplication of GraphQL types.
 
-### Constructor de Resolver de Espacio de Trabajo
+### Workspace Resolver Builder
 
-Crea funciones de resolutor para consultar y modificar el esquema GraphQL.
+Creates resolver functions for querying and mutating the GraphQL schema.
 
-Cada fábrica en este directorio es responsable de producir un tipo de resolutor distinto, como el `FindManyResolverFactory`, diseñado para aplicación adaptable a través de varias tablas.
+Each factory in this directory is responsible for producing a distinct resolver type, such as the `FindManyResolverFactory`, designed for adaptable application across various tables.
 
-### Ejecutor de Consultas de Espacio de Trabajo
+### Workspace Query Runner
 
-Ejecuta las consultas generadas en la base de datos y analiza el resultado.
+Runs the generated queries on the database and parses the result.

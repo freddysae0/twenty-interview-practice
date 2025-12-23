@@ -21,7 +21,7 @@ Apps let you build and manage Twenty customizations **as code**. Instead of conf
 
 * Custom UI layouts and components
 
-## Prerrequisitos
+## Prerequisites
 
 * Node.js 24+ and Yarn 4
 * A Twenty workspace and an API key (create one at https://app.twenty.com/settings/api-webhooks)
@@ -42,7 +42,7 @@ yarn auth
 yarn dev
 ```
 
-Desde aquí usted puede:
+From here you can:
 
 ```bash filename="Terminal"
 # Add a new entity to your application (guided)
@@ -115,7 +115,7 @@ Later commands will add more files and folders:
 * `yarn generate` will create a `generated/` folder (typed Twenty client + workspace types).
 * `yarn create-entity` will add entity definition files under `src/` for your custom objects.
 
-## Autenticación
+## Authentication
 
 The first time you run `yarn auth`, you'll be prompted for:
 
@@ -124,7 +124,7 @@ The first time you run `yarn auth`, you'll be prompted for:
 
 Your credentials are stored per-user in `~/.twenty/config.json`. You can maintain multiple profiles and switch using `--workspace <name>`.
 
-Ejemplos:
+Examples:
 
 ```bash filename="Terminal"
 # Login interactively (recommended)
@@ -512,7 +512,7 @@ Then add scripts like these:
 
 Now you can run the same commands via Yarn, e.g. `yarn dev`, `yarn sync`, etc.
 
-## Solución de problemas
+## Troubleshooting
 
 * Authentication errors: run `yarn auth` and ensure your API key has the required permissions.
 * Cannot connect to server: verify the API URL and that the Twenty server is reachable.

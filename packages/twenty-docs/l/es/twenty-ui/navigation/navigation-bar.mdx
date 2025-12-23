@@ -1,16 +1,16 @@
 ---
-title: Barra de navegación
+title: Navigation Bar
 image: /images/user-guide/table-views/table.png
 ---
 
 <Frame>
-  <img src="/images/user-guide/table-views/table.png" alt="Encabezado" />
+  <img src="/images/user-guide/table-views/table.png" alt="Header" />
 </Frame>
 
-Renderiza una barra de navegación que contiene varios componentes `NavigationBarItem`.
+Renders a navigation bar that contains multiple `NavigationBarItem` components.
 
 <Tabs>
-  <Tab title="Uso">
+  <Tab title="Usage">
     ```jsx
     import { IconHome, IconUser, IconSettings } from '@tabler/icons-react';
     import { NavigationBar } from "@/ui/navigation/navigation-bar/components/NavigationBar";
@@ -41,9 +41,9 @@ Renderiza una barra de navegación que contiene varios componentes `NavigationBa
   </Tab>
 
   <Tab title="Props">
-    | Props                   | Tipo   | Descripción                                                                                                                                                                                                                   |
-    | ----------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-    | nombreDelElementoActivo | cadena | El nombre del elemento de navegación actualmente activo                                                                                                                                                                       |
-    | elementos               | matriz | Una matriz de objetos que representan cada elemento de navegación. Cada objeto contiene el `nombre` del elemento, el componente `Icono` a mostrar y una función `cuandoHagaClick` que se llamará al hacer clic en el elemento |
+    | Props          | Type   | Description                                                                                                                                                                                          |
+    | -------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | activeItemName | string | The name of the currently active navigation item                                                                                                                                                     |
+    | items          | array  | An array of objects representing each navigation item. Each object contains the `name` of the item, the `Icon` component to display, and an `onClick` function to be called when the item is clicked |
   </Tab>
 </Tabs>

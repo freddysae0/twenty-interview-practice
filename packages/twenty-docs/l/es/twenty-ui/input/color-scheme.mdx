@@ -1,18 +1,18 @@
 ---
-title: Esquema de colores
+title: Color Scheme
 image: /images/user-guide/fields/field.png
 ---
 
 <Frame>
-  <img src="/images/user-guide/fields/field.png" alt="Encabezado" />
+  <img src="/images/user-guide/fields/field.png" alt="Header" />
 </Frame>
 
-## Tarjeta de Esquema de Color
+## Color Scheme Card
 
-Representa diferentes esquemas de color y está diseñado especialmente para temas claros y oscuros.
+Represents different color schemes and is specially tailored for light and dark themes.
 
 <Tabs>
-  <Tab title="&#x22;Uso&#x22;">
+  <Tab title="Usage">
     ```jsx
     import { ColorSchemeCard } from "twenty-ui/display";
 
@@ -27,21 +27,21 @@ Representa diferentes esquemas de color y está diseñado especialmente para tem
     ```
   </Tab>
 
-  <Tab title="&#x22;Props&#x22;">
-    | "Props"           | Tipo                                    | Descripción                                                                                        | Predeterminado |
-    | ----------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------- |
-    | variante          | string                                  | La variante del esquema de color. Las opciones incluyen `Oscuro`, `Claro` y `Sistema`              | claro          |
-    | seleccionado      | booleano                                | Si es `verdadero`, muestra una marca de verificación para indicar el esquema de color seleccionado |                |
-    | props adicionales | `React.ComponentPropsWithoutRef<'div'>` | Props del elemento HTML estándar `div`                                                             |                |
+  <Tab title="Props">
+    | Props            | Type                                    | Description                                                             | Default |
+    | ---------------- | --------------------------------------- | ----------------------------------------------------------------------- | ------- |
+    | variant          | string                                  | The color scheme variant. Options include `Dark`, `Light`, and `System` | light   |
+    | selected         | boolean                                 | If `true`, displays a checkmark to indicate the selected color scheme   |         |
+    | additional props | `React.ComponentPropsWithoutRef<'div'>` | Standard HTML `div` element props                                       |         |
   </Tab>
 </Tabs>
 
-## Selector de Esquema de Color
+## Color Scheme Picker
 
-Permite a los usuarios elegir entre diferentes esquemas de color.
+Allows users to choose between different color schemes.
 
 <Tabs>
-  <Tab title="&#x22;Uso&#x22;">
+  <Tab title="Usage">
     ```jsx
     import { ColorSchemePicker } from "twenty-ui/display";
 
@@ -54,10 +54,10 @@ Permite a los usuarios elegir entre diferentes esquemas de color.
     ```
   </Tab>
 
-  <Tab title="&#x22;Props&#x22;">
-    | "Props"    | Tipo                 | Descripción                                                                  |
-    | ---------- | -------------------- | ---------------------------------------------------------------------------- |
-    | valor      | `Esquema de colores` | El esquema de color actualmente seleccionado                                 |
-    | "onChange" | función              | The callback function you want to trigger when a user selects a color scheme |
+  <Tab title="Props">
+    | Props    | Type           | Description                                                                  |
+    | -------- | -------------- | ---------------------------------------------------------------------------- |
+    | value    | `Color Scheme` | The currently selected color scheme                                          |
+    | onChange | function       | The callback function you want to trigger when a user selects a color scheme |
   </Tab>
 </Tabs>

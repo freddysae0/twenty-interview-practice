@@ -1,16 +1,16 @@
 ---
-title: Selector de Íconos
+title: Icon Picker
 image: /images/user-guide/github/github-header.png
 ---
 
 <Frame>
-  <img src="/images/user-guide/github/github-header.png" alt="Encabezado" />
+  <img src="/images/user-guide/github/github-header.png" alt="Header" />
 </Frame>
 
-Un selector de íconos basado en un menú desplegable que permite a los usuarios seleccionar un ícono de una lista.
+A dropdown-based icon picker that allows users to select an icon from a list.
 
 <Tabs>
-  <Tab title="Uso">
+  <Tab title="Usage">
     ```jsx
     import { RecoilRoot } from "recoil";
     import React, { useState } from "react";
@@ -20,7 +20,7 @@ Un selector de íconos basado en un menú desplegable que permite a los usuarios
 
        const [selectedIcon, setSelectedIcon] = useState("");
        const handleIconChange = ({ iconKey, Icon }) => {
-         console.log("Ícono Seleccionado:", iconKey);
+         console.log("Selected Icon:", iconKey);
          setSelectedIcon(iconKey);
        };
 
@@ -39,14 +39,14 @@ Un selector de íconos basado en un menú desplegable que permite a los usuarios
   </Tab>
 
   <Tab title="Props">
-    | Props           | Tipo     | Descripción                                                                                                            |
-    | --------------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
-    | deshabilitado   | booleano | Desactiva el selector de íconos si está configurado en `true`                                                          |
-    | "onChange"      | función  | The callback function triggered when the user selects an icon. Recibe un objeto con las propiedades `iconKey` y `Icon` |
-    | selectedIconKey | cadena   | La clave del ícono seleccionado inicialmente                                                                           |
-    | onClickOutside  | función  | Callback function triggered when the user clicks outside the dropdown                                                  |
-    | onClose         | función  | Callback function triggered when the dropdown is closed                                                                |
-    | onOpen          | función  | Callback function triggered when the dropdown is opened                                                                |
-    | variante        | cadena   | La variante de estilo visual del ícono clicable. Las opciones incluyen: `primario`, `secundario` y `terciario`         |
+    | Props           | Type     | Description                                                                                                               |
+    | --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------- |
+    | disabled        | boolean  | Disables the icon picker if set to `true`                                                                                 |
+    | onChange        | function | The callback function triggered when the user selects an icon. It receives an object with `iconKey` and `Icon` properties |
+    | selectedIconKey | string   | The key of the initially selected icon                                                                                    |
+    | onClickOutside  | function | Callback function triggered when the user clicks outside the dropdown                                                     |
+    | onClose         | function | Callback function triggered when the dropdown is closed                                                                   |
+    | onOpen          | function | Callback function triggered when the dropdown is opened                                                                   |
+    | variant         | string   | The visual style variant of the clickable icon. Options include: `primary`, `secondary`, and `tertiary`                   |
   </Tab>
 </Tabs>

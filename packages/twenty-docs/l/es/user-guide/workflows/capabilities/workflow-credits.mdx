@@ -1,9 +1,9 @@
 ---
-title: Créditos de Workflow
+title: Workflow Credits
 description: Understand workflow credit consumption and management.
 ---
 
-Los créditos de workflow potencian tus automatizaciones en Twenty. Comprender cómo funcionan te ayuda a optimizar costos y gestionar de manera efectiva tu presupuesto de automatización.
+Workflow credits power your automations in Twenty. Understanding how they work helps you optimize costs and manage your automation budget effectively.
 
 ## Credit Allocation
 
@@ -18,22 +18,22 @@ Workflow credits are allocated based on your billing cycle, not your plan tier:
   5 million monthly credits are generous for standard automations. Most teams won't exceed this limit with typical workflow usage. Additional credits are primarily needed for advanced Code actions and AI-powered workflows.
 </Note>
 
-## Cómo Funciona el Consumo de Créditos
+## How Credit Consumption Works
 
-Los créditos se consumen cuando se ejecutan los workflows, no cuando los creas. Cada acción de workflow consume créditos en base a su complejidad:
+Credits are consumed when workflows execute, not when you create them. Each workflow action consumes credits based on its complexity:
 
-### Consumo de Créditos por Tipo de Acción
+### Credit Consumption by Action Type
 
-* **Operaciones internas básicas**: Consumo de créditos muy bajo
-  * Buscar Registros
-  * Crear Registro
-  * Actualizar Registro
-  * Eliminar Registro
-  * Acciones de formulario
+* **Basic internal operations**: Very low credit consumption
+  * Search Records
+  * Create Record
+  * Update Record
+  * Delete Record
+  * Form actions
 
-* **Operaciones complejas**: Mayor consumo de créditos
-  * Acciones de código (ejecución de JavaScript)
-  * Solicitudes HTTP a servicios externos
+* **Complex operations**: Higher credit consumption
+  * Code actions (JavaScript execution)
+  * HTTP Requests to external services
 
 * **AI features**: Higher credit consumption
   * AI Agent actions consume credits based on the AI model used
@@ -44,33 +44,33 @@ Los créditos se consumen cuando se ejecutan los workflows, no cuando los creas.
   * **No credits are consumed** during the wait period
   * A 5-minute delay costs the same as a 5-day delay
 
-### Deducción en Tiempo Real
+### Real-Time Deduction
 
-Los créditos se deducen en tiempo real a medida que se ejecutan los workflows. Esto significa:
+Credits are deducted in real-time as workflows execute. This means:
 
-* Los workflows en borrador no consumen créditos
-* Solo los workflows activos y en ejecución utilizan la asignación de créditos
-* Los workflows fallidos aún consumen créditos para los pasos completados
+* Draft workflows don't consume credits
+* Only active, running workflows use your credit allocation
+* Failed workflows still consume credits for completed steps
 
-## Gestión de Créditos
+## Managing Credits
 
-### Verificar Uso de Créditos
+### Check Credit Usage
 
-1. Ir a **Ajustes → Facturación**
-2. Ve tu consumo actual de créditos y saldo restante
-3. Monitorea patrones de uso para optimizar tus workflows
+1. Go to **Settings → Billing**
+2. View your current credit consumption and remaining balance
+3. Monitor usage patterns to optimize your workflows
 
-### Adquirir Créditos Adicionales
+### Purchasing Additional Credits
 
-Si necesitas más créditos adicionales a la asignación de tu plan:
+If you need more credits beyond your plan allocation:
 
-1. Ir a **Ajustes → Facturación**
-2. Haz clic en la opción para adquirir créditos adicionales. Hay paquetes de diferentes tamaños disponibles.
-3. Los créditos se suman a tu saldo actual
+1. Go to **Settings → Billing**
+2. Click on the option to purchase additional credits. Packages of different sizes are available.
+3. Credits are added to your current balance
 
-## Mejores prácticas
+## Best Practices
 
-* **Procesamiento en Lote**: Usa operaciones masivas y acciones de Iterador eficientemente
+* **Batch Processing**: Use bulk operations and Iterator actions efficiently
 * **Manual Trigger Optimization**: For manual triggers, choose `Bulk` availability to process multiple records in a single workflow run
-* Optimiza acciones de Código para eficiencia
-* Agrupa operaciones para reducir llamadas individuales de acciones
+* Optimize Code actions for efficiency
+* Batch operations to reduce individual action calls

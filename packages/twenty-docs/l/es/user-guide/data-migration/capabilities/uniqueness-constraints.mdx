@@ -5,17 +5,17 @@ description: How Twenty enforces data uniqueness during import.
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Resumen
+## Overview
 
 Twenty enforces uniqueness on certain fields to prevent duplicate records and ensure data integrity. Understanding these constraints is essential for successful imports.
 
 ## Default Unique Fields
 
-| Objeto                     | Unique Fields          |
-| -------------------------- | ---------------------- |
-| **People**                 | `id`, `email`          |
-| **Companies**              | `id`, `domain`         |
-| **Objetos personalizados** | `id` only (by default) |
+| Object             | Unique Fields          |
+| ------------------ | ---------------------- |
+| **People**         | `id`, `email`          |
+| **Companies**      | `id`, `domain`         |
+| **Custom objects** | `id` only (by default) |
 
 <Note>The `id` field is Twenty's internal identifier, auto-generated for each record. It uses UUID format (e.g., `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`).</Note>
 
@@ -64,7 +64,7 @@ During the validation phase:
 
 <VimeoEmbed videoId="1145246326" title="Video demonstration" />
 
-## Mejores prácticas
+## Best Practices
 
 1. **Remove duplicates** from your file before importing
 2. **Check for existing records** in Twenty before importing

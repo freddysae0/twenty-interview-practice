@@ -1,11 +1,11 @@
 ---
-title: Resolución de problemas de flujo de trabajo
+title: Workflow Troubleshooting
 description: Common workflow issues and how to resolve them.
 ---
 
-## Problemas Comunes y Soluciones
+## Common Issues and Solutions
 
-### Flujo de trabajo no se activa
+### Workflow Not Triggering
 
 **Symptoms**: Your workflow doesn't run when you expect it to.
 
@@ -16,7 +16,7 @@ description: Common workflow issues and how to resolve them.
 3. **Field not monitored**: For "Record is Updated" triggers, ensure the specific field is being watched
 4. **Permissions**: Check you have permission to run workflows
 
-**Soluciones**:
+**Solutions**:
 
 * Verify workflow status in the workflow list
 * Test with the specific action you expect to trigger it
@@ -55,7 +55,7 @@ description: Common workflow issues and how to resolve them.
 3. **API errors**: External services returning errors
 4. **Permission issues**: Action requires permissions you don't have
 
-**Soluciones**:
+**Solutions**:
 
 * Check the workflow run details for error messages
 * Verify all required fields have values
@@ -75,7 +75,7 @@ description: Common workflow issues and how to resolve them.
 * **429**: Too many requests - implement rate limiting
 * **500**: Server error - external service issue
 
-**Soluciones**:
+**Solutions**:
 
 * Verify API endpoint URL
 * Check authentication headers
@@ -93,7 +93,7 @@ description: Common workflow issues and how to resolve them.
 3. **Type errors**: Operations on wrong data types
 4. **Timeouts**: Code taking too long to execute
 
-**Soluciones**:
+**Solutions**:
 
 * Use the built-in code editor validation
 * Test code logic in a JavaScript console first
@@ -111,7 +111,7 @@ description: Common workflow issues and how to resolve them.
 3. **Sending limits**: Email provider rate limits reached
 4. **Spam filters**: Emails being blocked
 
-**Soluciones**:
+**Solutions**:
 
 * Verify email account connection
 * Validate recipient email addresses
