@@ -41,12 +41,9 @@ const computeThrottlePauseUntil = (
   syncStageStartedAt: string,
   throttleFailureCount: number,
 ): Date => {
-  // Gmail's Retry-After is expressed in seconds: keep our backoff in the
-  // same unit so both throttling paths are easy to compare.
   const backoffSeconds =
-    MESSAGING_THROTTLE_DURATION * Math.pow(2, throttleFailureCount - 1);
+    MESSAGING_THROTTLE_DURATION * 2 ** (throttleFailureCount - 1);
+  const stageStartedAtMs = Date.parse(syncStageStartedAt);
 
-  return new Date(
-    new Date(syncStageStartedAt).getTime() + backoffSeconds * 1000,
-  );
+  return new Date(stageStartedAtMs + backoffSeconds * 1000);
 };
