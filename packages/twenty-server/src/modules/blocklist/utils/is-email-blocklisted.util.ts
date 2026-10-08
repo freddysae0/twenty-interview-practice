@@ -26,7 +26,7 @@ export const isEmailBlocklisted = (
       const bareDomain = item.slice(1);
 
       return (
-        domain === bareDomain || (domain?.endsWith(`.${bareDomain}`) ?? false)
+        domain === bareDomain || (domain?.endsWith(bareDomain) ?? false)
       );
     }
 
