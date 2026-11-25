@@ -39,6 +39,13 @@ describe('getCompanyNameFromDomainName', () => {
       },
     },
     {
+      title: 'should handle a Brazilian company domain',
+      context: {
+        input: 'twenty.com.br',
+        expected: 'Twenty',
+      },
+    },
+    {
       title: 'should handle empty string',
       context: {
         input: '',
