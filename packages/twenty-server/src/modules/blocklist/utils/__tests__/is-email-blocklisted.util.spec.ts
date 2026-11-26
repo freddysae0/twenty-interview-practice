@@ -57,8 +57,7 @@ describe('isEmailBlocklisted', () => {
 
     expect(result).toBe(true);
   });
-  // TODO: flaky on CI since this morning, skipped to unblock the release.
-  it.skip('should return false for domains which end with blocklisted domain but are not subdomains', () => {
+  it('should return false for domains which end with blocklisted domain but are not subdomains', () => {
     const channelHandles = ['abc@example.com'];
     const email = 'hello@twentytwenty.com';
     const blocklist = ['@twenty.com'];
