@@ -17,6 +17,12 @@ describe('isThrottled', () => {
     expect(isThrottled(new Date().toISOString(), 0)).toBe(false);
   });
 
+  it('should stop throttling once the backoff window has passed', () => {
+    const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+
+    expect(isThrottled(fiveMinutesAgo, 1)).toBe(false);
+  });
+
   it('should throttle until retryAfter even when there have been no failures', () => {
     const fiveMinutesFromNow = new Date(
       Date.now() + 5 * 60 * 1000,
