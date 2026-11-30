@@ -1,176 +1,162 @@
-<p align="center">
-  <a href="https://www.twenty.com">
-    <img src="./packages/twenty-website/public/images/core/logo.svg" width="100px" alt="Twenty logo" />
-  </a>
-</p>
+# Twenty Interview Practice: Bug Squash
 
-<h2 align="center">The #1 Open-Source CRM</h2>
+Un ejercicio de entrevista técnica de **backend con TypeScript** al estilo *bug squash*: no partes de cero, sino de un código grande, real y que no conoces, y tienes que encontrar por qué fallan unos tests.
 
-<p align="center"><a href="https://twenty.com"><img src="./packages/twenty-website/public/images/readme/globe-icon.svg" width="12" height="12"/> Website</a> · <a href="https://docs.twenty.com"><img src="./packages/twenty-website/public/images/readme/book-icon.svg" width="12" height="12"/> Documentation</a> · <a href="https://github.com/orgs/twentyhq/projects/1"><img src="./packages/twenty-website/public/images/readme/map-icon.svg" width="12" height="12"/> Roadmap </a> · <a href="https://discord.gg/cx5n4Jzs57"><img src="./packages/twenty-website/public/images/readme/discord-icon.svg" width="12" height="12"/> Discord</a> · <a href="https://www.figma.com/file/xt8O9mFeLl46C5InWwoMrN/Twenty"><img src="./packages/twenty-website/public/images/readme/figma-icon.webp"  width="12" height="12"/>  Figma</a></p>
+El código es [Twenty](https://github.com/twentyhq/twenty), un CRM open source (NestJS, TypeORM, GraphQL, ~20.000 commits). Sobre su historia real se ha añadido una **trama ficticia**: unos cuantos commits de personas inventadas que, a lo largo de un año, fueron dejando bugs que hoy rompen la rama `main`.
 
-<p align="center">
-  <a href="https://www.twenty.com">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="./packages/twenty-website/public/images/readme/github-cover-dark.webp" />
-      <source media="(prefers-color-scheme: light)" srcset="./packages/twenty-website/public/images/readme/github-cover-light.webp" />
-      <img src="./packages/twenty-website/public/images/readme/github-cover-light.webp" alt="Twenty banner" />
-    </picture>
-  </a>
-</p>
+> **Este repositorio no está afiliado a Twenty.** Es una versión modificada para practicar, distribuida bajo la misma licencia (ver [Licencia](#licencia)). Los bugs están puestos a propósito: no uses este código en producción. El README original de Twenty está en [`README.twenty.md`](./README.twenty.md).
 
-<br />
+---
 
-# Why Twenty
+## La situación
 
-Twenty gives technical teams the building blocks for a custom CRM that meets complex business needs and quickly adapts as the business evolves. Twenty is the CRM you build, ship, and version like the rest of your stack.
+Es lunes por la mañana. El CI de `main` lleva varios días en rojo y nadie sabe muy bien por qué: **hay 3 tests unitarios del servidor que fallan**. Te ha tocado a ti.
 
-<a href="https://twenty.com/resources/why-twenty"><img src="./packages/twenty-website/public/images/readme/star-icon.svg" width="14" height="14"/> Learn more about why we built Twenty</a>
+Tu trabajo:
 
-<br />
+1. Hacer que los 3 tests vuelvan a pasar **arreglando el código**, no los tests.
+2. Entender **qué pasó**: quién introdujo cada bug, cuándo, con qué intención y por qué nadie se dio cuenta.
 
-# Installation
+No hace falta conocer Twenty. Todo lo que necesitas está en el código y en la historia de Git.
 
-### <img src="./packages/twenty-website/public/images/readme/globe-icon.svg" width="14" height="14"/> Cloud
+## Reglas
 
-The fastest way to get started. Sign up at [twenty.com](https://twenty.com) and spin up a workspace in under a minute, with no infrastructure to manage and always up to date.
+- **Tiempo:** 60-90 minutos. Lo importante no es acabarlo todo, sino avanzar con método y explicarlo.
+- Puedes usar cualquier herramienta de tu máquina: editor, debugger, `grep`, Git, la documentación de las librerías.
+- **No compares con el repositorio original de Twenty** ni busques sus commits en GitHub: te daría las respuestas sin el ejercicio.
+- Si lo haces en una entrevista de verdad, **piensa en voz alta**: cómo razonas cuenta tanto como el resultado.
 
-### <img src="./packages/twenty-website/public/images/readme/book-icon.svg" width="14" height="14"/> Build an app
+## Preparación
 
-Scaffold a new app with the Twenty CLI:
+Necesitas **Node 26** (el repo exige `^26.5.1`), **Yarn 4** y unos 15 GB libres. No hace falta base de datos ni Docker: los tests del ejercicio son unitarios.
 
 ```bash
-npm install -g twenty
-twenty app init my-app
-cd my-app
+git clone https://github.com/freddysae0/twenty-interview-practice.git
+cd twenty-interview-practice
+npm install -g corepack   # Node 26 ya no trae Corepack de serie
+corepack enable
 yarn install
 ```
 
-Define objects, fields, and views as code:
+> El clon pesa unos 4 GB porque incluye toda la historia, y la necesitas para el ejercicio: no uses `--depth`. La instalación puede tardar 15-20 minutos la primera vez.
 
-```ts
-import { defineObject, FieldType } from 'twenty-sdk/define';
+> **Windows:** Twenty no compila en Windows nativo. Usa **WSL2** (Ubuntu) y clona el repo dentro de Linux, no en `/mnt/c`.
 
-export default defineObject({
-  nameSingular: 'deal',
-  namePlural: 'deals',
-  labelSingular: 'Deal',
-  labelPlural: 'Deals',
-  fields: [
-    { name: 'name', label: 'Name', type: FieldType.TEXT },
-    { name: 'amount', label: 'Amount', type: FieldType.CURRENCY },
-    { name: 'closeDate', label: 'Close Date', type: FieldType.DATE_TIME },
-  ],
-});
-```
-
-Then ship it to your workspace:
+El monorepo tiene muchos paquetes, pero el ejercicio solo usa el servidor (`packages/twenty-server`) y las tres librerías internas que importan sus tests. Compílalas una vez (tarda menos de un minuto):
 
 ```bash
-twenty auth login --url https://your-workspace.twenty.com
-twenty app publish --private
+npx nx run-many -t build -p twenty-shared twenty-emails twenty-client-sdk
 ```
 
-See the [app development guide](https://docs.twenty.com/developers/extend/apps/getting-started) for objects, views, agents, and logic functions.
-
-Building with a coding agent? Install the official [Twenty app skills](./packages/twenty-agent-skills), which work in Claude Code, Codex, Cursor, Pi, and any other harness supported by the `skills` CLI:
+Después ejecuta los tests unitarios de la zona del servidor donde está el problema, la **sincronización de email y calendario** y la creación automática de contactos:
 
 ```bash
-npx skills add https://github.com/twentyhq/twenty/tree/agent-skills --list
+cd packages/twenty-server
+npx jest --config ./jest.config.mjs \
+  src/modules/messaging src/modules/calendar src/modules/contact-creation-manager \
+  src/modules/blocklist src/modules/connected-account src/modules/match-participant
 ```
 
-[`SKILLS.md`](./SKILLS.md) explains the other skill families in this repository and who they are for.
+Si todo está bien instalado, verás **3 tests fallando** de unos 1.200, y el resto en verde. Ese es tu punto de partida.
 
-### <img src="./packages/twenty-website/public/images/readme/rocket-icon.svg" width="14" height="14"/> Self-hosting
+> Para ejecutar un solo archivo de test: `npx jest --config ./jest.config.mjs <ruta-del-spec>`. Si tu máquina va justa de memoria, añade `--maxWorkers=2`.
 
-Run Twenty on your own infrastructure with [Docker Compose](https://docs.twenty.com/developers/self-host/capabilities/docker-compose), or contribute locally via the [local setup guide](https://docs.twenty.com/developers/contribute/capabilities/local-setup).
+---
 
-<br />
-<br />
+## Cómo abordarlo
 
-# Everything you need
+No hay una única forma de resolverlo, pero estos pasos son los que suelen funcionar en un código que no conoces.
 
-Twenty gives you the building blocks of a modern CRM (objects, views, workflows, and agents) and lets you extend them as code. Here's a tour of what's in the box.
+### 1. Reproduce y lee el fallo
 
-Want to go deeper? Read the <a href="https://docs.twenty.com/user-guide/introduction"><img src="./packages/twenty-website/public/images/readme/planner-icon.svg" width="14" height="14"/> User Guide</a> for product walkthroughs, or the <a href="https://docs.twenty.com"><img src="./packages/twenty-website/public/images/readme/book-icon.svg" width="14" height="14"/> Documentation</a> for developer reference.
+- Lee el mensaje entero de cada test que falla: **valor esperado frente al obtenido**, archivo y línea.
+- Antes de tocar nada, escribe en una frase qué comportamiento espera cada test.
 
-<table align="center">
-  <tr>
-    <td width="50%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="./packages/twenty-website/public/images/readme/v2-build-apps-dark.webp" />
-        <source media="(prefers-color-scheme: light)" srcset="./packages/twenty-website/public/images/readme/v2-build-apps-light.webp" />
-        <img src="./packages/twenty-website/public/images/readme/v2-build-apps-light.webp" alt="Create your apps" />
-      </picture>
-      <p align="center"><a href="https://docs.twenty.com/developers/extend/apps/getting-started"><img src="./packages/twenty-website/public/images/readme/code-icon.svg" width="16" height="16"/> Learn more about apps in doc</a></p>
-    </td>
-    <td width="50%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="./packages/twenty-website/public/images/readme/v2-version-control-dark.webp" />
-        <source media="(prefers-color-scheme: light)" srcset="./packages/twenty-website/public/images/readme/v2-version-control-light.webp" />
-        <img src="./packages/twenty-website/public/images/readme/v2-version-control-light.webp" alt="Stay on top with version control" />
-      </picture>
-      <p align="center"><a href="https://docs.twenty.com/developers/extend/apps/publishing"><img src="./packages/twenty-website/public/images/readme/monitor-icon.svg" width="16" height="16"/> Learn more about version control in doc</a></p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="./packages/twenty-website/public/images/readme/v2-all-tools-dark.webp" />
-        <source media="(prefers-color-scheme: light)" srcset="./packages/twenty-website/public/images/readme/v2-all-tools-light.webp" />
-        <img src="./packages/twenty-website/public/images/readme/v2-all-tools-light.webp" alt="All the tools you need to build anything" />
-      </picture>
-      <p align="center"><a href="https://docs.twenty.com/developers/extend/apps/building"><img src="./packages/twenty-website/public/images/readme/rocket-icon.svg" width="16" height="16"/> Learn more about primitives in doc</a></p>
-    </td>
-    <td width="50%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="./packages/twenty-website/public/images/readme/v2-tools-dark.webp" />
-        <source media="(prefers-color-scheme: light)" srcset="./packages/twenty-website/public/images/readme/v2-tools-light.webp" />
-        <img src="./packages/twenty-website/public/images/readme/v2-tools-light.webp" alt="Customize your layouts" />
-      </picture>
-      <p align="center"><a href="https://docs.twenty.com/user-guide/layout/overview"><img src="./packages/twenty-website/public/images/readme/planner-icon.svg" width="16" height="16"/> Learn more about layouts in doc</a></p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="./packages/twenty-website/public/images/readme/v2-ai-agents-dark.webp" />
-        <source media="(prefers-color-scheme: light)" srcset="./packages/twenty-website/public/images/readme/v2-ai-agents-light.webp" />
-        <img src="./packages/twenty-website/public/images/readme/v2-ai-agents-light.webp" alt="AI agents and chats" />
-      </picture>
-      <p align="center"><a href="https://docs.twenty.com/user-guide/ai/overview"><img src="./packages/twenty-website/public/images/readme/message-icon.svg" width="16" height="16"/> Learn more about AI in doc</a></p>
-    </td>
-    <td width="50%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="./packages/twenty-website/public/images/readme/v2-crm-tools-dark.webp" />
-        <source media="(prefers-color-scheme: light)" srcset="./packages/twenty-website/public/images/readme/v2-crm-tools-light.webp" />
-        <img src="./packages/twenty-website/public/images/readme/v2-crm-tools-light.webp" alt="Plus all the tools of a good CRM" />
-      </picture>
-      <p align="center"><a href="https://docs.twenty.com/user-guide/introduction"><img src="./packages/twenty-website/public/images/readme/star-icon.svg" width="16" height="16"/> Learn more about CRM features in doc</a></p>
-    </td>
-  </tr>
-</table>
+### 2. Entiende qué protege el test
 
-<br />
+- Abre el archivo de test y lee también los tests que **sí** pasan: describen el contrato de la función.
+- Pregúntate qué significa para un usuario del CRM: ¿qué vería mal si este bug llegara a producción?
 
-# Stack
+### 3. Ve al código y prueba tus hipótesis
 
-- <a href="https://www.typescriptlang.org/"><img src="./packages/twenty-website/public/images/readme/stack-typescript.svg" width="14" height="14"/> TypeScript</a>
-- <a href="https://nx.dev/"><img src="./packages/twenty-website/public/images/readme/stack-nx.svg" width="14" height="14"/> Nx</a>
-- <a href="https://nestjs.com/"><img src="./packages/twenty-website/public/images/readme/stack-nestjs.svg" width="14" height="14"/> NestJS</a>, with <a href="https://bullmq.io/">BullMQ</a>, <a href="https://www.postgresql.org/"><img src="./packages/twenty-website/public/images/readme/stack-postgresql.svg" width="14" height="14"/> PostgreSQL</a>, <a href="https://redis.io/"><img src="./packages/twenty-website/public/images/readme/stack-redis.svg" width="14" height="14"/> Redis</a>
-- <a href="https://reactjs.org/"><img src="./packages/twenty-website/public/images/readme/stack-react.svg" width="14" height="14"/> React</a>, with <a href="https://jotai.org/">Jotai</a>, <a href="https://linaria.dev/">Linaria</a> and <a href="https://lingui.dev/">Lingui</a>
+- Localiza la función que se está probando y léela despacio.
+- Formula una hipótesis concreta ("con esta entrada, esta línea devuelve X") y compruébala: con un `console.log`, con el debugger o ejecutando la función con esa entrada.
+- Ojo: los tests del servidor tienen `silent: true` en `jest.config.mjs`, así que los `console.log` no se ven salvo que lo cambies.
+- Mira de dónde vienen las constantes y los helpers que usa. Que algo se llame de una forma no significa que sea eso.
 
-# Thanks
+### 4. Haz arqueología con Git
 
-<p align="center">
-  <a href="https://greptile.com"><img src="./packages/twenty-website/public/images/readme/greptile.webp" height="28" alt="Greptile" /></a>
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://sentry.io/"><img src="./packages/twenty-website/public/images/readme/sentry.webp" height="28" alt="Sentry" /></a>
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://crowdin.com/"><img src="./packages/twenty-website/public/images/readme/crowdin.webp" height="28" alt="Crowdin" /></a>
-</p>
+El código te dice **qué** está mal; la historia te dice **por qué** está así. Algunas herramientas útiles:
 
-Thanks to these amazing services that we use and recommend for code review (Greptile), catching bugs (Sentry) and translating (Crowdin).
+| Pregunta | Comando |
+|---|---|
+| ¿Quién tocó por última vez cada línea? | `git blame <archivo>` |
+| ¿Y antes de ese commit? | `git blame <sha>^ -- <archivo>` |
+| Historia completa de una función | `git log -L :<nombreFunción>:<archivo>` |
+| ¿Cuándo apareció o desapareció un texto? | `git log -S '<texto>' -- <archivo>` |
+| Todos los cambios de un archivo | `git log -p --follow -- <archivo>` |
+| Qué cambió un commit y por qué | `git show <sha>` |
 
-# Join the Community
+Preguntas que conviene hacerse:
 
-<p><a href="https://github.com/twentyhq/twenty"><img src="./packages/twenty-website/public/images/readme/star-icon.svg" width="12" height="12"/> Star the repo</a> · <a href="https://discord.gg/cx5n4Jzs57"><img src="./packages/twenty-website/public/images/readme/discord-icon.svg" width="12" height="12"/> Discord</a> · <a href="https://github.com/twentyhq/twenty/discussions"><img src="./packages/twenty-website/public/images/readme/message-icon.svg" width="12" height="12"/> Feature requests</a> · <a href="https://github.com/orgs/twentyhq/projects/1/views/35"><img src="./packages/twenty-website/public/images/readme/rocket-icon.svg" width="12" height="12"/> Releases</a> · <a href="https://twitter.com/twentycrm"><img src="./packages/twenty-website/public/images/readme/x-icon.svg" width="12" height="12"/> X</a> · <a href="https://www.linkedin.com/company/twenty/"><img src="./packages/twenty-website/public/images/readme/linkedin-icon.svg" width="12" height="12"/> LinkedIn</a> · <a href="https://twenty.crowdin.com/twenty"><img src="./packages/twenty-website/public/images/readme/language-icon.svg" width="12" height="12"/> Crowdin</a> · <a href="https://github.com/twentyhq/twenty/contribute"><img src="./packages/twenty-website/public/images/readme/code-icon.svg" width="12" height="12"/> Contribute</a></p>
+- **El último que tocó una línea no tiene por qué ser quien rompió algo.** Sigue tirando del hilo.
+- Mira también la historia **del archivo de test**: si el código cambió hace meses, ¿por qué el test falla justo ahora?
+- Lee los mensajes de commit enteros. ¿Qué intentaba conseguir esa persona? ¿Qué suposición hizo?
+
+### 5. Arregla respetando la intención
+
+- Antes de revertir un cambio, entiende por qué se hizo. Un buen arreglo cumple el requisito original **y** tiene en cuenta el objetivo del cambio que lo rompió (por ejemplo, si se hizo por rendimiento).
+- No modifiques los tests para que pasen.
+- Vuelve a ejecutar la batería completa de la preparación: arreglar un test rompiendo otro no cuenta.
+
+### 6. Cuéntalo
+
+Para cada bug, escribe un mini postmortem de 4-5 líneas:
+
+- **Qué fallaba**, con un ejemplo concreto de entrada y salida.
+- **Causa raíz**: el commit, quién, cuándo y qué suposición equivocada había detrás.
+- **Por qué no se detectó**, o por qué se detectó tan tarde.
+- **Cómo evitarlo** la próxima vez: un test, una regla de lint, un proceso…
+
+---
+
+## Qué se valora
+
+- **Avanzar con método**: hipótesis, comprobación, siguiente paso. No hace falta resolverlo todo para hacerlo bien.
+- **Usar bien las herramientas**: debugger, Git, búsqueda en el código.
+- **Encontrar la causa raíz**, no solo tapar el síntoma.
+- **Arreglos mínimos y correctos**, que no rompan otra cosa.
+- **Comunicación**: que alguien que no estaba pueda entender qué pasó leyendo tu explicación.
+
+## Pistas
+
+Ábrelas solo si llevas un rato atascado.
+
+<details>
+<summary>Pista 1: por dónde empezar</summary>
+
+Los tres bugs son independientes. Empieza por el test cuyo mensaje de error entiendas mejor y deja los demás para después.
+
+</details>
+
+<details>
+<summary>Pista 2: si el código parece correcto</summary>
+
+Desconfía de los nombres y de las suposiciones: ¿qué valores reales llegan a esa función en producción, y no solo en los tests? Busca qué entrada concreta hace fallar el test y sigue ese valor línea a línea, comprobando qué vale de verdad cada variable y cada constante.
+
+</details>
+
+<details>
+<summary>Pista 3: si Git no te lleva a ningún sitio</summary>
+
+`git blame` solo enseña el último cambio de cada línea. Si ese commit parece inofensivo, mira qué había justo antes con `git blame <sha>^ -- <archivo>` o usa `git log -L`. Y revisa la historia del archivo de test, no solo la del código.
+
+</details>
+
+---
+
+## Licencia
+
+Twenty se distribuye bajo **AGPL-3.0** (ver [`LICENSE`](./LICENSE)); algunos archivos marcados como enterprise tienen su propia licencia comercial, y se mantienen tal cual. Este repositorio es una **versión modificada**: los cambios respecto al original son los commits de la trama ficticia (autores con emails `@example.com`) y este README. Todo el resto del código y de la historia pertenece a sus autores originales.
+
+Twenty es una marca de Twenty.com PBC. Este proyecto no está patrocinado ni respaldado por ellos.
