@@ -81,21 +81,12 @@ No hay una única forma de resolverlo, pero estos pasos son los que suelen funci
 
 - Localiza la función que se está probando y léela despacio.
 - Formula una hipótesis concreta ("con esta entrada, esta línea devuelve X") y compruébala: con un `console.log`, con el debugger o ejecutando la función con esa entrada.
-- Ojo: los tests del servidor tienen `silent: true` en `jest.config.mjs`, así que los `console.log` no se ven salvo que lo cambies.
+- Ojo: los tests del servidor tienen `silent: true` en `jest.config.mjs`, así que los `console.log` no se ven salvo que ejecutes jest con `--silent=false` (ver la [chuleta](#chuleta-de-herramientas)).
 - Mira de dónde vienen las constantes y los helpers que usa. Que algo se llame de una forma no significa que sea eso.
 
 ### 4. Haz arqueología con Git
 
-El código te dice **qué** está mal; la historia te dice **por qué** está así. Algunas herramientas útiles:
-
-| Pregunta | Comando |
-|---|---|
-| ¿Quién tocó por última vez cada línea? | `git blame <archivo>` |
-| ¿Y antes de ese commit? | `git blame <sha>^ -- <archivo>` |
-| Historia completa de una función | `git log -L :<nombreFunción>:<archivo>` |
-| ¿Cuándo apareció o desapareció un texto? | `git log -S '<texto>' -- <archivo>` |
-| Todos los cambios de un archivo | `git log -p --follow -- <archivo>` |
-| Qué cambió un commit y por qué | `git show <sha>` |
+El código te dice **qué** está mal; la historia te dice **por qué** está así. Tienes los comandos de Git en la [chuleta](#chuleta-de-herramientas).
 
 Preguntas que conviene hacerse:
 
@@ -117,6 +108,61 @@ Para cada bug, escribe un mini postmortem de 4-5 líneas:
 - **Causa raíz**: el commit, quién, cuándo y qué suposición equivocada había detrás.
 - **Por qué no se detectó**, o por qué se detectó tan tarde.
 - **Cómo evitarlo** la próxima vez: un test, una regla de lint, un proceso…
+
+---
+
+## Chuleta de herramientas
+
+No hace falta saberse nada de memoria: esto es un recordatorio de la sintaxis. Usa la que te resulte cómoda.
+
+### Tests (jest)
+
+Desde `packages/twenty-server`:
+
+| Para… | Comando |
+|---|---|
+| Ejecutar la batería del ejercicio | el comando de la [preparación](#preparación) |
+| Ejecutar un solo archivo de test | `npx jest --config ./jest.config.mjs <ruta-del-spec>` |
+| Ejecutar un solo test por su nombre | `npx jest --config ./jest.config.mjs <ruta-del-spec> -t '<parte del nombre>'` |
+| Ver tus `console.log` (la config los silencia) | añade `--silent=false` |
+| Repetir los tests al guardar | añade `--watch` |
+| Ver el nombre de cada test | añade `--verbose` |
+
+### Depurar
+
+| Para… | Cómo |
+|---|---|
+| Parar la ejecución en una línea | escribe `debugger;` en el código o pon un punto de ruptura en VS Code |
+| Lanzar jest con el depurador de VS Code | abre una **JavaScript Debug Terminal** (paleta de comandos, `Ctrl+Shift+P`) y ejecuta ahí el comando de jest, añadiendo `--runInBand` |
+| Imprimir valores sin depurador | `console.log(...)` y ejecuta jest con `--silent=false` |
+
+### Moverse por el código (VS Code)
+
+| Para… | Atajo |
+|---|---|
+| Abrir un archivo por nombre | `Ctrl+P` |
+| Buscar texto en todo el proyecto | `Ctrl+Shift+F` |
+| Ir a la definición de una función o constante | `F12` |
+| Ver dónde se usa algo | `Shift+F12` |
+| Buscar desde la terminal | `grep -rn '<texto>' packages/twenty-server/src` |
+
+### Historia (Git)
+
+| Pregunta | Comando |
+|---|---|
+| ¿Quién tocó por última vez cada línea? | `git blame <archivo>` |
+| Solo unas líneas concretas | `git blame -L <desde>,<hasta> <archivo>` |
+| ¿Qué había antes de ese commit? | `git blame <sha>^ -- <archivo>` |
+| Historia completa de una función | `git log -L :<nombreFunción>:<archivo>` |
+| ¿Cuándo apareció o desapareció un texto? | `git log -S '<texto>' -- <archivo>` |
+| Todos los cambios de un archivo, con diff | `git log -p --follow -- <archivo>` |
+| Historia de un archivo en una línea por commit | `git log --format='%h %ad %an \| %s' --date=short -- <archivo>` |
+| Qué cambió un commit y su mensaje completo | `git show <sha>` |
+| Cómo era un archivo en un commit concreto | `git show <sha>:<ruta-del-archivo>` |
+| Qué ha hecho una persona | `git log --author='<nombre>' --format='%h %ad \| %s' --date=short` |
+| Qué cambió entre dos commits en un archivo | `git diff <sha1> <sha2> -- <archivo>` |
+
+> Pon siempre la ruta del archivo (`-- <archivo>`) en `git log`: el repositorio tiene miles de commits y sin ruta los comandos tardan mucho más.
 
 ---
 
